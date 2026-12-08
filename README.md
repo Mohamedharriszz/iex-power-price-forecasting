@@ -51,3 +51,7 @@ This is a portfolio/research decision-support prototype, not a trading system or
 
 ## Roadmap
 See [ROADMAP.md](docs/ROADMAP.md) for planned extensions including official data adapters, probabilistic forecasts, event/news features, model registry, and drift monitoring.
+
+
+## Official IEX DAM data import
+A CSV adapter for user-downloaded official IEX Day-Ahead Market exports is available in `src/iex_data.py`. See [the import guide](docs/IEX_DATA_IMPORT.md). The adapter normalizes hourly or 15-minute exports to hourly UTC timestamps and a `price` target. Source MCP values are retained in Rs/MWh; do not combine market products or price units.
