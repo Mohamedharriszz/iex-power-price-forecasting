@@ -1,57 +1,113 @@
-# IEX Power Price Forecasting & Market Intelligence
+# IEX Power Price Forecasting & RTM Trader Decision Support
 
-An end-to-end, research-oriented forecasting platform for India's electricity market. The initial release provides a reproducible LightGBM baseline, chronological evaluation, forecast decision-support signals, a FastAPI service, and a Streamlit dashboard.
+A research-oriented portfolio project for forecasting India's electricity market prices and exploring model-assisted market signals. The repository contains two related parts:
 
-> **Data integrity:** The bundled demo generator creates synthetic hourly data for development only. It is not official IEX data. No model accuracy is claimed until the pipeline is evaluated on a verified, held-out real dataset.
+1. **RTM research dashboard and trader-agent artifacts** built from the historical dataset used in this project.
+2. **Reusable forecasting/API prototype** with CSV ingestion, feature engineering, chronological evaluation, a LightGBM baseline, and optional synthetic demo data.
 
-## Capabilities
-- CSV ingestion and schema validation for hourly market prices and exogenous features.
-- Calendar, lag, and rolling-window feature engineering.
-- LightGBM model with a scikit-learn fallback.
-- Naive baseline comparison using the same chronological holdout.
-- MAE, RMSE, sMAPE, and directional accuracy.
-- Recursive multi-step forecasting and UP / DOWN / FLAT / WATCH decision-support labels.
-- FastAPI forecast endpoints and a Streamlit dashboard.
-- Optional Chronos and TimesFM benchmark plan (not enabled by default).
+> **Important:** This is an experimental decision-support prototype, not a live trading system or financial advice. It does not place trades. Historical test metrics do not guarantee future performance.
 
-## Quick start
+## Current RTM experiment
+
+The committed RTM experiment covers **8 November–8 December 2026**.
+
+| Dataset / artifact | Contents |
+|---|---|
+| `data/processed/rtm_clean_15min.csv` | 2,968 cleaned 15-minute RTM records; session identifiers are retained |
+| `data/processed/rtm_hourly.csv` | 744 hourly slots, including two hours with missing RTM prices |
+| `data/processed/rtm_weather_enriched.csv` | 744 hourly rows with retrospective weather observations for Delhi, Mumbai, Chennai, and Kolkata |
+| `artifacts/rtm_ai_trader_signals.csv` | Historical one-hour-ahead test predictions and decision-support signals |
+| `artifacts/rtm_trader_agent_report.json` | Model, evaluation, signal-count, and risk-band summary |
+| `artifacts/rtm_trader_feature_importance.csv` | Random Forest feature-importance output |
+| `artifacts/risk_thresholds.json` | Training-derived relative-volatility thresholds |
+
+The two missing hourly prices are retained as missing observations; they are not represented as real market prices. Weather columns are retrospective observations, not future weather forecasts. The current dataset does **not** contain a verified national/state electricity-demand feed or a production news-event feed.
+
+## RTM trader-agent evaluation
+
+The committed report records a Random Forest next-hour experiment with a chronological split:
+
+| Metric | Recorded result |
+|---|---:|
+| Training observations | 401 |
+| Test observations | 172 |
+| MAE | ₹808.65/MWh |
+| RMSE | ₹1,129.86/MWh |
+| Persistence-baseline MAE | ₹1,267.32/MWh |
+| Directional accuracy | 75.58% |
+| Active-signal accuracy | 76.07% |
+
+These are results for this specific historical test window and target definition. The test period is limited, so the figures should be treated as preliminary rather than proof of generalization. The confidence field is a heuristic, **not** a calibrated probability.
+
+### Risk labels
+
+The dashboard shows LOW / MEDIUM / HIGH relative-volatility categories using thresholds derived from the training data. These are descriptive research bands, **not calibrated financial risk limits**.
+
+## View the RTM dashboard
+
+The dashboard reads the committed files in `artifacts/`. From the repository root, install the dependencies and launch:
+
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run dashboard/app.py
+```
+
+The dashboard includes historical test metrics, actual-versus-predicted prices, signal and risk distributions, filters, downloadable signal rows, and feature importance.
+
+## Run the reusable forecasting prototype
+
+The CLI can generate synthetic data for a software smoke test. Synthetic data is only for development and must never be presented as observed IEX market data.
+
+```bash
 pip install -r requirements.txt
 python -m src.cli demo --rows 2400 --output data/demo_hourly.csv
 python -m src.cli train --input data/demo_hourly.csv
 ```
 
-Launch the dashboard:
-```bash
-streamlit run dashboard/app.py
-```
+The generic FastAPI service exposes:
 
-Launch the API:
+- `GET /health`
+- `POST /train`
+- `POST /forecast`
+
+Start it with:
+
 ```bash
 uvicorn src.api:app --reload
 ```
 
-## Input data
-The CSV expects a timestamp and target price column. Optional exogenous columns can include demand, temperature, humidity, wind generation, solar generation, and renewable share. See [data dictionary](docs/DATA_DICTIONARY.md).
+The API/CLI pipeline is a separate reusable baseline workflow; it is not the same artifact as the RTM Random Forest dashboard. The API's default input is the synthetic demo CSV unless a different data path is supplied. Train the generic pipeline before using its forecast endpoint so that its model artifact exists.
 
-Only use data you are licensed and authorized to access. Verify market definitions, time zones, units, missing intervals, and any market-rule changes before training.
+## Data handling and methodology notes
 
-## Project structure
-- `src/`: ingestion, features, modeling, evaluation, pipeline, signals, CLI, API
-- `dashboard/`: Streamlit dashboard
-- `docs/`: architecture, methodology, data dictionary, roadmap
-- `experiments/`: Chronos / TimesFM benchmark plan
-- `tests/`: core tests
+- Preserve the market product, session, timestamp, and source-unit definitions.
+- The RTM raw observations are 15-minute records with multiple session identifiers; do not deduplicate solely on timestamp.
+- The hourly RTM file contains two missing price slots. Do not silently fill them with fabricated prices.
+- The weather enrichment uses retrospective observations and must not be treated as a point-in-time future forecast.
+- Use chronological splits for time-series evaluation and guard against target leakage.
+- Compare against a persistence baseline on the same test window.
+- See `docs/METHODOLOGY.md`, `docs/ARCHITECTURE.md`, and `docs/DATA_DICTIONARY.md` for the reusable pipeline documentation.
 
-## Important limitations
-This is a portfolio/research decision-support prototype, not a trading system or financial advice. Signals are model-derived indicators, not guaranteed price movements. Add operational monitoring, data-quality checks, backtesting, risk controls, and human review before any real-world use.
+## Optional IEX DAM CSV adapter
 
-## Roadmap
-See [ROADMAP.md](docs/ROADMAP.md) for planned extensions including official data adapters, probabilistic forecasts, event/news features, model registry, and drift monitoring.
+`src/iex_data.py` provides an adapter for user-downloaded IEX **Day-Ahead Market (DAM)** CSV exports. DAM and RTM are different market products; do not mix them in one training series. See `docs/IEX_DATA_IMPORT.md` and verify the original export's headers, interval convention, time zone, and price units before using it.
 
+## Tests
 
-## Official IEX DAM data import
-A CSV adapter for user-downloaded official IEX Day-Ahead Market exports is available in `src/iex_data.py`. See [the import guide](docs/IEX_DATA_IMPORT.md). The adapter normalizes hourly or 15-minute exports to hourly UTC timestamps and a `price` target. Source MCP values are retained in Rs/MWh; do not combine market products or price units.
+Run the repository test suite from the project root:
+
+```bash
+pytest -q
+```
+
+## Current limitations and next research steps
+
+- The committed trader-agent evaluation covers a short historical window.
+- No verified live market feed or live trading integration is included.
+- Retrospective weather observations are not future weather forecasts.
+- A reliable demand/load dataset and timestamp-aligned news/event data are not yet integrated into the RTM agent.
+- Risk bands are relative-volatility categories, not calibrated financial risk controls.
+- Chronos and TimesFM were explored separately; this repository does not claim their benchmark results as part of the committed RTM dashboard.
+- Further work should include longer out-of-time evaluation, walk-forward validation, uncertainty calibration, data provenance, drift monitoring, and human review.
+
+See [the roadmap](docs/ROADMAP.md) for planned extensions.
