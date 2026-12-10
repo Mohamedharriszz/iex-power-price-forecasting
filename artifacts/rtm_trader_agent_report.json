@@ -1,0 +1,30 @@
+{
+    "agent": "IEX AI Trader Decision Support Agent",
+    "market": "RTM",
+    "forecast_horizon": "Next hour",
+    "model": "Random Forest",
+    "training_samples": 401,
+    "testing_samples": 172,
+    "MAE_INR_MWh": 808.6498826209908,
+    "RMSE_INR_MWh": 1129.8557263079895,
+    "persistence_baseline_MAE": 1267.317718023256,
+    "directional_accuracy_pct": 75.5813953488372,
+    "active_signal_accuracy_pct": 76.07361963190185,
+    "UP_signals": 74,
+    "DOWN_signals": 89,
+    "FLAT_signals": 9,
+    "confidence_is_calibrated_probability": false,
+    "live_trading_enabled": false,
+    "risk_method": "Training-data relative volatility quantiles",
+    "risk_thresholds_pct": {
+        "low_below": 63.9456,
+        "medium_below": 92.744,
+        "high_from": 92.744
+    },
+    "risk_distribution": {
+        "LOW": 78,
+        "MEDIUM": 65,
+        "HIGH": 29
+    },
+    "risk_note": "Relative volatility categories, not calibrated financial risk limits."
+}
