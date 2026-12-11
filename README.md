@@ -1,9 +1,10 @@
-# IEX Power Price Forecasting & RTM Trader Decision Support
+# IEX AI Electricity Price Forecasting & RTM Trader Decision-Support System
 
-A research-oriented portfolio project for forecasting India's electricity market prices and exploring model-assisted market signals. The repository contains two related parts:
+An end-to-end, research-oriented AI/ML portfolio project that analyzes historical Indian Energy Exchange (IEX) Real-Time Market (RTM) data and evaluates next-hour electricity price forecasts and market-direction signals. It combines data cleaning and hourly aggregation, retrospective weather-feature enrichment, time-series and machine-learning experiments, a Random Forest decision-support agent, and a Streamlit dashboard with a FastAPI prototype.
 
-1. **RTM research dashboard and trader-agent artifacts** built from the historical dataset used in this project.
-2. **Reusable forecasting/API prototype** with CSV ingestion, feature engineering, chronological evaluation, a LightGBM baseline, and optional synthetic demo data.
+**Core technologies:** Python, Pandas, NumPy, scikit-learn, LightGBM, Chronos-T5, TimesFM, FastAPI, Streamlit, Git, and GitHub.
+
+**Project focus:** electricity price forecasting, time-series analysis, feature engineering, model benchmarking, data pipelines, API development, and AI-assisted decision support.
 
 > **Important:** This is an experimental decision-support prototype, not a live trading system or financial advice. It does not place trades. Historical test metrics do not guarantee future performance.
 
